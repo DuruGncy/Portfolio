@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 import {
   ArrowUp,
+  ArrowUpRight,
   AudioLines,
   ChevronDown,
   Loader2,
@@ -23,10 +24,22 @@ import {
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { clsx } from "@/lib/clsx";
 import {
+  phaseTag,
   useAssistant,
   type AssistantMode,
   type AssistantPhase,
+  type ChatMessage,
 } from "./ElevenLabsConversation";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** Openers that give a visitor who doesn't know what to ask somewhere to start. */
+const PROMPTS = [
+  "What did you build with PyTorch?",
+  "Tell me about the Bimar IT internship.",
+  "Why a master's in AI for resource management?",
+  "When can you start, and where?",
+];
 
 /**
  * Shared chrome for the assistant — the reactive orb, the status lamps and the
@@ -69,14 +82,14 @@ function useLevel() {
 function phaseColor(phase: AssistantPhase): string {
   switch (phase) {
     case "speaking":
-      return "var(--violet)";
+      return "var(--aegean)";
     case "listening":
-      return "var(--teal)";
+      return "var(--signal)";
     case "connecting":
     case "permission":
-      return "var(--cyan)";
+      return "var(--signal)";
     case "error":
-      return "#f87171";
+      return "var(--danger)";
     default:
       return "var(--fg-subtle)";
   }
@@ -91,7 +104,7 @@ interface OrbProps {
 }
 
 /**
- * A single instrument that reads at a glance: an aurora ring that turns while a
+ * A single instrument that reads at a glance: a radar sweep that turns while a
  * session is live, a core that breathes with whoever is talking, and ripples
  * that only fire while the agent answers. Deliberately not a chat bubble.
  */
@@ -137,15 +150,15 @@ export function AssistantOrb({ size = 148, className }: OrbProps) {
       {/* ripples — fire only while the agent has the floor */}
       {!reduced && phase === "speaking" && (
         <>
-          <span className="ai-ripple absolute inset-[14%] rounded-full border border-[var(--violet)]" />
+          <span className="ai-ripple absolute inset-[14%] rounded-full border border-[var(--aegean)]" />
           <span
-            className="ai-ripple absolute inset-[14%] rounded-full border border-[var(--violet)]"
+            className="ai-ripple absolute inset-[14%] rounded-full border border-[var(--aegean)]"
             style={{ animationDelay: "0.85s" }}
           />
         </>
       )}
 
-      {/* aurora ring — turns whenever a session is live */}
+      {/* radar sweep — turns whenever a session is live */}
       <span
         className={clsx(
           "ai-ring absolute inset-0 rounded-full transition-opacity duration-700",
@@ -179,7 +192,7 @@ export function AssistantOrb({ size = 148, className }: OrbProps) {
         >
           <span
             className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full"
-            style={{ background: "var(--cyan)", boxShadow: "0 0 10px var(--cyan)" }}
+            style={{ background: "var(--signal)", boxShadow: "0 0 10px var(--signal)" }}
           />
         </span>
       )}
@@ -187,66 +200,42 @@ export function AssistantOrb({ size = 148, className }: OrbProps) {
   );
 }
 
-/* ----------------------------------------------------------------- lamps --- */
-
-interface LampProps {
-  label: string;
-  lit: boolean;
-  color: string;
-}
-
-function Lamp({ label, lit, color }: LampProps) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span
-        className="h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-300"
-        style={{
-          background: lit ? color : "var(--border-strong)",
-          boxShadow: lit ? `0 0 8px ${color}` : "none",
-        }}
-      />
-      <span
-        className={clsx(
-          "font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-300",
-          lit ? "text-fg" : "text-subtle/60"
-        )}
-      >
-        {label}
-      </span>
-    </div>
-  );
-}
+/* ----------------------------------------------------------- status chip --- */
 
 /**
- * The four states the visitor is promised, wired as a console readout rather
- * than a single changing word — you can see at a glance what the session is
- * doing and what it *could* be doing.
- *
- * Hidden from assistive tech on purpose: only the lamps' *styling* changes, so
- * a live region here would never fire. The phase label next to it is the live
- * region, and it says the same thing in one word.
+ * One lamp, one word. The session state used to be spelled out four times
+ * (readout, heading, hint, a row of lamps); this chip is the single place the
+ * header says it, and it is the live region for assistive tech.
  */
-export function StatusLamps({ className }: { className?: string }) {
-  const { phase, status, active } = useAssistant();
+export function StatusChip({ className }: { className?: string }) {
+  const { phase, mode, status } = useAssistant();
+  const reduced = useReducedMotion();
+  const live = status === "connected";
+  const color = phaseColor(phase);
 
   return (
-    <div
-      aria-hidden
-      className={clsx("flex flex-wrap items-center gap-x-4 gap-y-2", className)}
+    <span
+      aria-live="polite"
+      className={clsx(
+        "inline-flex items-center gap-1.5 rounded-full border border-border-subtle px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-300",
+        live || phase === "error" ? "text-fg" : "text-subtle",
+        className
+      )}
     >
-      <Lamp
-        label="Connected"
-        lit={status === "connected"}
-        color="var(--teal)"
-      />
-      <Lamp label="Listening" lit={phase === "listening"} color="var(--cyan)" />
-      <Lamp label="Speaking" lit={phase === "speaking"} color="var(--violet)" />
-      <Lamp
-        label="Standby"
-        lit={!active && status !== "connected"}
-        color="var(--fg-subtle)"
-      />
-    </div>
+      <span aria-hidden className="relative flex h-1.5 w-1.5">
+        {live && !reduced && (
+          <span
+            className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+            style={{ background: color }}
+          />
+        )}
+        <span
+          className="relative inline-flex h-1.5 w-1.5 rounded-full transition-colors duration-300"
+          style={{ background: color }}
+        />
+      </span>
+      {phaseTag(phase, mode)}
+    </span>
   );
 }
 
@@ -335,7 +324,7 @@ export function ModeToggle({ className }: { className?: string }) {
             {selected && !unavailable && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 -z-10 rounded-full bg-surface-2 shadow-[0_0_18px_-8px_rgba(34,211,238,0.7)]"
+                className="absolute inset-0 -z-10 rounded-full bg-surface-2 shadow-[inset_0_0_0_1px_var(--border-strong)]"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
@@ -360,10 +349,62 @@ export function ModeToggle({ className }: { className?: string }) {
 export function MicrophonePicker({
   className,
   compact = false,
+  collapsible = false,
 }: {
   className?: string;
   compact?: boolean;
+  /** Tuck the picker behind a "Microphone settings" disclosure. */
+  collapsible?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const reduced = useReducedMotion();
+  const panelId = useId();
+  const { mic } = useAssistant();
+  // A failed test is something the visitor must see, so it forces the panel open.
+  const forced = Boolean(mic.testError);
+  const open = !collapsible || expanded || forced;
+
+  return (
+    <div className={clsx("w-full", className)}>
+      {collapsible && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="group mx-auto flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-subtle transition-colors duration-300 hover:text-fg"
+        >
+          <Mic className="h-3 w-3" />
+          Microphone settings
+          <ChevronDown
+            className={clsx(
+              "h-3 w-3 transition-transform duration-300",
+              open && "rotate-180"
+            )}
+          />
+        </button>
+      )}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={reduced || !collapsible ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className={clsx(collapsible && "overflow-hidden")}
+          >
+            <div className={clsx(collapsible && "pt-2")}>
+              <MicrophoneControls compact={compact} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function MicrophoneControls({ compact }: { compact: boolean }) {
   const { mic, active } = useAssistant();
   const {
     devices,
@@ -377,7 +418,7 @@ export function MicrophonePicker({
   } = mic;
 
   return (
-    <div className={clsx("w-full", className)}>
+    <div className="w-full">
       <div className="flex items-center gap-2">
         <div className="ai-select-wrap relative flex min-w-0 flex-1 items-center">
           <Mic className="pointer-events-none absolute left-3 h-3.5 w-3.5 shrink-0 text-subtle" />
@@ -408,7 +449,7 @@ export function MicrophonePicker({
             className={clsx(
               "shrink-0 rounded-full border px-3 py-2 text-[11px] font-medium transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 active:scale-95",
               testing
-                ? "border-teal/50 text-teal"
+                ? "border-signal/50 text-signal"
                 : "border-border-subtle text-muted hover:border-border-strong hover:text-fg"
             )}
           >
@@ -431,7 +472,7 @@ export function MicrophonePicker({
               <TestLevelBar getLevel={mic.getTestLevel} />
               {!compact && (
                 <p className="mt-2 text-center text-[11px] text-subtle">
-                  Say something — the bar should move.
+                  Say something. The bar should move.
                 </p>
               )}
             </div>
@@ -440,14 +481,14 @@ export function MicrophonePicker({
       </AnimatePresence>
 
       {testError && (
-        <p className="mt-2 text-[11px] leading-relaxed text-[#f87171]">
+        <p className="mt-2 text-[11px] leading-relaxed text-danger">
           {testError}
         </p>
       )}
 
       {!labelsVisible && !testing && !active && !compact && (
         <p className="mt-2 text-[11px] leading-relaxed text-subtle">
-          Hit Test to allow access — your microphones are only named once the
+          Hit Test to allow access. Your microphones are only named once the
           browser has granted permission.
         </p>
       )}
@@ -474,7 +515,7 @@ function TestLevelBar({ getLevel }: { getLevel: () => number }) {
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
       <motion.div
-        style={{ width, background: "var(--aurora)" }}
+        style={{ width, background: "var(--signal)" }}
         className="h-full rounded-full"
       />
     </div>
@@ -488,22 +529,144 @@ function TestLevelBar({ getLevel }: { getLevel: () => number }) {
  * available but the orb carries the state, so callers decide whether to render
  * it.
  */
+/** The agent's mark in the transcript — a tiny, static version of the orb. */
+function AgentGlyph() {
+  return (
+    <span
+      aria-hidden
+      className="ai-core relative grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full"
+    >
+      <span className="h-1 w-1 rounded-full bg-signal" />
+    </span>
+  );
+}
+
+function AgentLabel() {
+  return (
+    <div className="mb-1.5 flex items-center gap-2">
+      <AgentGlyph />
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
+        Agent
+      </span>
+    </div>
+  );
+}
+
+/** Three dots that bob while the answer is on its way. Static when reduced. */
+function TypingIndicator() {
+  const reduced = useReducedMotion();
+  return (
+    <div className="self-start" role="status" aria-label="The agent is replying">
+      <AgentLabel />
+      <div className="flex h-5 items-center gap-1 pl-[26px]" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className={clsx(
+              "h-1.5 w-1.5 rounded-full bg-subtle",
+              !reduced && "ai-typing-dot"
+            )}
+            style={reduced ? { opacity: 0.6 } : { animationDelay: `${i * 0.15}s` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Turn({ message, first }: { message: ChatMessage; first: boolean }) {
+  const reduced = useReducedMotion();
+  const isUser = message.role === "user";
+
+  return (
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: EASE }}
+      className={clsx(isUser ? "self-end max-w-[85%]" : "self-start max-w-[92%]")}
+    >
+      {isUser ? (
+        <p className="rounded-2xl rounded-br-md border border-border-subtle bg-surface-2 px-3.5 py-2 text-sm leading-relaxed text-fg text-pretty">
+          {message.text}
+        </p>
+      ) : (
+        <>
+          {first && <AgentLabel />}
+          <p className="pl-[26px] text-[15px] leading-[1.65] text-fg text-pretty">
+            {message.text}
+          </p>
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * Openers for a visitor who doesn't know what to ask. One click starts the
+ * session (in whichever mode is selected) and puts the question.
+ */
+export function SuggestedPrompts({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  compact?: boolean;
+}) {
+  const { ask, active, status } = useAssistant();
+  // While the handshake runs a second question would be dropped, so wait.
+  const busy = active && status !== "connected";
+  const prompts = compact ? PROMPTS.slice(0, 2) : PROMPTS;
+
+  return (
+    <ul className={clsx("flex flex-wrap justify-center gap-2", className)}>
+      {prompts.map((prompt) => (
+        <li key={prompt}>
+          <button
+            type="button"
+            onClick={() => ask(prompt)}
+            disabled={busy}
+            className="group inline-flex items-center gap-2 rounded-full border border-border-subtle glass px-3.5 py-2 text-left text-[13px] text-muted transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 hover:border-signal/40 hover:text-fg active:scale-[0.97] disabled:cursor-wait disabled:opacity-50 disabled:hover:translate-y-0"
+          >
+            {prompt}
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-subtle transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The running conversation, set like an interview transcript: the agent's
+ * answers as plain text under a small mark, the visitor's questions as compact
+ * bubbles on the right.
+ */
 export function Transcript({
   className,
-  emptyHint = "Ask anything — the answer appears here.",
+  emptyHint = "Ask anything. The answer appears here.",
+  emptyState,
+  captions = false,
 }: {
   className?: string;
   emptyHint?: string;
+  /** Replaces the empty hint entirely — e.g. a greeting with prompts. */
+  emptyState?: React.ReactNode;
+  /** Smaller type, for live captions under the voice orb. */
+  captions?: boolean;
 }) {
-  const { messages } = useAssistant();
+  const { messages, awaitingReply, mode } = useAssistant();
   const scrollRef = useRef<HTMLDivElement>(null);
+  // In voice mode the orb already shows who is talking; dots would be noise.
+  const typing = awaitingReply && mode === "text";
 
   // Pin to the newest turn. Scrolling the container directly (rather than
   // `scrollIntoView`) keeps Lenis from dragging the whole page along.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length]);
+  }, [messages.length, typing]);
+
+  const empty = messages.length === 0;
 
   return (
     <div
@@ -512,28 +675,31 @@ export function Transcript({
       aria-live="polite"
       aria-label="Conversation transcript"
       className={clsx(
-        "flex flex-col gap-2.5 overflow-y-auto overscroll-contain scroll-smooth pr-1",
+        "flex flex-col overflow-y-auto overscroll-contain pr-1",
+        !empty && "ai-transcript-fade",
+        captions ? "gap-2.5 [&_p]:text-[13px]" : "gap-4",
         className
       )}
     >
-      {messages.length === 0 ? (
-        <p className="m-auto max-w-[22ch] text-center text-xs text-subtle text-pretty">
-          {emptyHint}
-        </p>
-      ) : (
-        messages.map((m) => (
-          <div
-            key={m.id}
-            className={clsx(
-              "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed text-pretty",
-              m.role === "user"
-                ? "self-end rounded-br-md bg-surface-2 text-fg"
-                : "self-start rounded-bl-md border border-border-subtle glass text-muted"
-            )}
-          >
-            {m.text}
-          </div>
+      {empty ? (
+        (emptyState ?? (
+          <p className="m-auto max-w-[24ch] text-center text-xs text-subtle text-pretty">
+            {emptyHint}
+          </p>
         ))
+      ) : (
+        <>
+          {/* Pushes a short conversation to the bottom, like a chat. */}
+          <span aria-hidden className="mt-auto" />
+          {messages.map((m, i) => (
+            <Turn
+              key={m.id}
+              message={m}
+              first={i === 0 || messages[i - 1].role !== m.role}
+            />
+          ))}
+          {typing && <TypingIndicator />}
+        </>
       )}
     </div>
   );
@@ -541,51 +707,59 @@ export function Transcript({
 
 /* --------------------------------------------------------------- composer --- */
 
-/** The text input. Disabled until a session is open, so it can't silently fail. */
+/**
+ * The text input. Always live: sending with no session open starts one and
+ * queues the question, so typing is itself the way in. It only pauses while a
+ * handshake is in flight, when a message would otherwise be dropped.
+ */
 export function Composer({ className }: { className?: string }) {
-  const { send, status, active, start } = useAssistant();
+  const { ask, status, active } = useAssistant();
   const [text, setText] = useState("");
-  const connected = status === "connected";
+  const connecting = active && status !== "connected";
+  const ready = text.trim().length > 0 && !connecting;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!connected) return;
-    send(text);
+    if (!ready) return;
+    ask(text);
     setText("");
   }
 
   return (
-    <form onSubmit={submit} className={clsx("flex items-center gap-2", className)}>
+    <form
+      onSubmit={submit}
+      className={clsx(
+        "ai-composer relative flex items-center rounded-full border border-border-subtle bg-surface/70 py-1 pl-4 pr-1 transition-colors duration-300 focus-within:border-border-strong",
+        className
+      )}
+    >
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        disabled={!connected}
+        disabled={connecting}
         placeholder={
-          connected ? "Type your question…" : "Start a session to type…"
+          connecting ? "Connecting…" : "Ask about projects, stack, availability…"
         }
         aria-label="Message the assistant"
-        className="min-w-0 flex-1 rounded-full border border-border-subtle bg-surface/60 px-4 py-2.5 text-sm text-fg placeholder:text-subtle transition-colors duration-300 focus:border-border-strong disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-w-0 flex-1 bg-transparent py-2 text-sm text-fg placeholder:text-subtle disabled:cursor-wait"
       />
-      {connected ? (
-        <button
-          type="submit"
-          disabled={!text.trim()}
-          aria-label="Send message"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fg text-bg transition-[transform,opacity] duration-300 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:hover:translate-y-0"
-        >
+      <button
+        type="submit"
+        disabled={!ready}
+        aria-label="Send message"
+        className={clsx(
+          "grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[transform,background-color,color] duration-300 active:scale-95",
+          ready
+            ? "bg-signal-fill text-on-signal hover:-translate-y-0.5"
+            : "bg-surface-2 text-subtle"
+        )}
+      >
+        {connecting ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
           <ArrowUp className="h-4 w-4" />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={start}
-          disabled={active}
-          aria-label="Start the session"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border-subtle text-muted transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:text-fg active:scale-95 disabled:cursor-wait disabled:opacity-50"
-        >
-          <MessageSquareText className="h-4 w-4" />
-        </button>
-      )}
+        )}
+      </button>
     </form>
   );
 }
@@ -607,7 +781,7 @@ function Bar({
       style={{
         height,
         opacity: active ? opacity : 0.2,
-        background: "var(--aurora)",
+        background: "var(--signal)",
       }}
       className="w-[2px] rounded-full"
     />

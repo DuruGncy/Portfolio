@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types";
+import { KIND_META } from "./kindMeta";
 import { useSmoothScroll } from "@/components/smooth-scroll";
 import { GitHubIcon } from "@/components/hero/BrandIcons";
 import { ArchitectureFlow } from "./ArchitectureFlow";
@@ -97,7 +98,7 @@ export function ProjectModal({
   }, [open, onClose]);
 
   const accentColor =
-    project?.accent === "violet" ? "var(--violet)" : "var(--teal)";
+    project?.accent === "aegean" ? "var(--aegean)" : "var(--signal)";
 
   return (
     <AnimatePresence>
@@ -133,9 +134,9 @@ export function ProjectModal({
               className="sticky top-0 z-10 h-1 w-full"
               style={{
                 background:
-                  project.accent === "violet"
-                    ? "linear-gradient(90deg,#a78bfa,#6366f1)"
-                    : "linear-gradient(90deg,#2dd4bf,#22d3ee)",
+                  project.accent === "aegean"
+                    ? "var(--aegean)"
+                    : "var(--signal)",
               }}
             />
 
@@ -144,7 +145,7 @@ export function ProjectModal({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-[0.25em] text-subtle">
-                    {project.kind === "cloud" ? "Cloud · Serverless" : "Game · Systems"}
+                    {KIND_META[project.kind].label}
                   </p>
                   <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-fg sm:text-4xl">
                     {project.name}
@@ -211,9 +212,9 @@ export function ProjectModal({
                       rel="noopener noreferrer"
                       className={clsx(
                         "inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-fg transition-[transform,background-color] hover:-translate-y-0.5 active:scale-[0.97]",
-                        project.accent === "violet"
-                          ? "border-violet/40 hover:bg-violet/10"
-                          : "border-teal/40 hover:bg-teal/10"
+                        project.accent === "aegean"
+                          ? "border-aegean/40 hover:bg-aegean/10"
+                          : "border-signal/40 hover:bg-signal/10"
                       )}
                     >
                       <GitHubIcon className="h-4 w-4" />

@@ -19,84 +19,72 @@ export function Contact() {
       aria-labelledby="contact-title"
       className="section-pad relative mx-auto max-w-5xl scroll-mt-24 py-28 md:py-36"
     >
-      {/* ---- closing statement ---- */}
-      <div className="mx-auto max-w-3xl text-center">
-        <motion.h2
-          initial={reduced ? undefined : { opacity: 0, y: 16 }}
-          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-          id="contact-title"
-          className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-balance sm:text-6xl md:text-7xl"
-        >
-          Let&apos;s build something{" "}
-          <span className="aurora-text">together</span>.
-        </motion.h2>
-
-        <motion.p
-          initial={reduced ? undefined : { opacity: 0, y: 12 }}
-          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.12 }}
-          className="mx-auto mt-5 max-w-xl text-pretty text-muted"
-        >
-          Backend & cloud engineer, graduated June 2026 and ready to relocate
-          in Europe. If you&apos;re hiring — or just want to talk systems — my
-          inbox is open.
-        </motion.p>
-
-        <motion.div
-          initial={reduced ? undefined : { opacity: 0, y: 12 }}
-          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.18 }}
-          className="mt-8 flex justify-center"
-        >
+      {/* ---- closing statement ----
+          Left-aligned and specific: who this is for, what she offers, and the
+          real address as the button. A recruiter can read or copy the email
+          without opening a mail client. */}
+      <motion.div
+        initial={reduced ? undefined : { opacity: 0, y: 16 }}
+        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end"
+      >
+        <div>
+          <h2
+            id="contact-title"
+            className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl"
+          >
+            Recruiting for a master&apos;s or an AI &amp; data team?
+          </h2>
+          <p className="mt-5 max-w-xl text-pretty text-muted">
+            I graduated in June 2026 and I&apos;m looking for a
+            research-oriented master&apos;s applying AI to resource management,
+            or an AI &amp; data role. Happy to relocate. Email is the quickest
+            way to reach me.
+          </p>
           <a
             href={`mailto:${profile.email}`}
-            className="group inline-flex items-center gap-2.5 rounded-full aurora-border px-7 py-3.5 font-medium text-fg transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
+            className="group mt-8 inline-flex items-center gap-2.5 rounded-full bg-signal-fill px-6 py-3.5 font-semibold text-on-signal transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
           >
-            <Mail className="h-5 w-5" />
-            Get in touch
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <Mail className="h-5 w-5" aria-hidden />
+            {profile.email}
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden
+            />
           </a>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* ---- socials ---- */}
-      <div className="mx-auto mt-14 flex max-w-3xl justify-center gap-3">
-        {socials.map((s, i) => (
-          // Wrapper owns the scroll-in transform so the anchor's CSS hover
-          // translate stays independent; mirrors the contact-field reveal so
-          // the whole block resolves as one gesture rather than the fields
-          // staggering in above a row that's already there.
-          <motion.div
-            key={s.label}
-            initial={reduced ? undefined : { opacity: 0, y: 12 }}
-            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${s.label} — ${s.handle}`}
-              className="flex h-12 w-12 items-center justify-center rounded-full glass text-muted transition-[transform,color] hover:-translate-y-0.5 hover:text-fg active:scale-95"
-            >
-              <SocialIcon icon={s.icon} className="h-5 w-5" />
-            </a>
-          </motion.div>
-        ))}
-      </div>
+        {/* socials — written out with handles, not bare icon circles */}
+        <ul className="space-y-1 md:justify-self-end">
+          {socials.map((s) => (
+            <li key={s.label}>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-11 items-center gap-3 text-muted transition-colors duration-200 hover:text-fg"
+              >
+                <SocialIcon
+                  icon={s.icon}
+                  className="h-[18px] w-[18px] text-subtle transition-colors duration-200 group-hover:text-signal"
+                />
+                <span className="font-medium text-fg">{s.label}</span>
+                <span className="text-sm text-subtle">{s.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
 
       {/* ---- footer ---- */}
       <footer className="mt-20 flex flex-col items-center gap-4 border-t border-border-subtle pt-8 sm:flex-row sm:justify-between">
         <p className="font-mono text-xs text-subtle">
           © 2026 Duru Gencay
         </p>
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-subtle">
-          Built from Izmir, headed for Europe
+        <p className="text-sm text-subtle">
+          Made in Izmir, Türkiye
         </p>
         <button
           type="button"

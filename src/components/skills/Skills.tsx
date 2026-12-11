@@ -8,6 +8,7 @@ import {
   Database,
   Layers,
   Wrench,
+  Brain,
   LayoutGrid,
   MousePointerClick,
   ArrowDownToLine,
@@ -15,20 +16,21 @@ import {
 } from "lucide-react";
 import { skills, skillDescriptions } from "@/content/skills";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { SectionIndex } from "@/components/ui/SectionIndex";
 import { clsx } from "@/lib/clsx";
 import { PhysicsDrop, PHYSICS_BODY_ATTR } from "@/components/ui/PhysicsDrop";
 
-// Category identity: icon + accent colour.
+// Category identity is the icon + label; colour is reserved for the active
+// chip (signal), so 22 chips don't become 22 competing accents.
 const CATEGORY_META: Record<
   string,
   { icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  Programming: { icon: Code2, color: "#22d3ee" },
-  Cloud: { icon: Cloud, color: "#2dd4bf" },
-  Databases: { icon: Database, color: "#a78bfa" },
-  Frameworks: { icon: Layers, color: "#818cf8" },
-  Tools: { icon: Wrench, color: "#38bdf8" },
+  Programming: { icon: Code2, color: "var(--signal)" },
+  "AI & ML": { icon: Brain, color: "var(--signal)" },
+  Cloud: { icon: Cloud, color: "var(--signal)" },
+  Databases: { icon: Database, color: "var(--signal)" },
+  Frameworks: { icon: Layers, color: "var(--signal)" },
+  Tools: { icon: Wrench, color: "var(--signal)" },
 };
 
 interface FlatSkill {
@@ -44,7 +46,7 @@ const ALL_SKILLS: FlatSkill[] = skills.flatMap((cat) =>
     name,
     category: cat.name,
     description: skillDescriptions[name] ?? "",
-    color: CATEGORY_META[cat.name]?.color ?? "#22d3ee",
+    color: CATEGORY_META[cat.name]?.color ?? "var(--signal)",
     icon: CATEGORY_META[cat.name]?.icon ?? Code2,
   })),
 );
@@ -98,20 +100,15 @@ export function Skills() {
       aria-labelledby="skills-title"
       className="section-pad relative mx-auto max-w-[100rem] scroll-mt-24 py-28 md:py-36"
     >
-      <SectionIndex>06</SectionIndex>
-
       {/* masthead */}
       <div className="relative mb-12 flex items-center gap-4">
         <h2
           id="skills-title"
-          className="font-mono text-xs uppercase tracking-[0.3em] text-accent"
+          className="font-display text-2xl font-semibold tracking-[-0.015em] text-fg sm:text-3xl"
         >
-          <span aria-hidden="true">06 — </span>Skills
+          Skills
         </h2>
         <span className="h-px flex-1 bg-border-subtle" />
-        <p className="hidden font-mono text-xs uppercase tracking-[0.3em] text-subtle sm:block">
-          The toolkit
-        </p>
       </div>
 
       {/* filter tabs */}
@@ -136,7 +133,7 @@ export function Skills() {
               {activeTab && (
                 <motion.span
                   layoutId="skill-tab"
-                  className="absolute inset-0 -z-10 rounded-full aurora-border"
+                  className="absolute inset-0 -z-10 rounded-full signal-border"
                   transition={{ type: "spring", stiffness: 360, damping: 30 }}
                 />
               )}
@@ -224,17 +221,23 @@ export function Skills() {
                     isActive && !dropped
                       ? {
                           borderColor: skill.color,
-                          boxShadow: `0 0 24px -10px ${skill.color}`,
                         }
                       : undefined
                   }
                 >
                   <span
                     className="flex h-6 w-6 items-center justify-center rounded-full transition-colors"
-                    style={{
-                      background: `${skill.color}1f`,
-                      color: skill.color,
-                    }}
+                    style={
+                      isActive && !dropped
+                        ? {
+                            background: `color-mix(in oklch, ${skill.color} 14%, transparent)`,
+                            color: skill.color,
+                          }
+                        : {
+                            background: "var(--surface-2)",
+                            color: "var(--fg-subtle)",
+                          }
+                    }
                   >
                     <Icon className="h-3.5 w-3.5" />
                   </span>
@@ -271,7 +274,7 @@ export function Skills() {
                 <span
                   className="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider"
                   style={{
-                    background: `${active.color}1f`,
+                    background: `color-mix(in oklch, ${active.color} 14%, transparent)`,
                     color: active.color,
                   }}
                 >
@@ -296,11 +299,11 @@ export function Skills() {
                   Explore
                 </span>
                 <h3 className="mt-4 font-display text-2xl font-semibold text-fg">
-                  Hover a skill
+                  Pick a skill
                 </h3>
                 <p className="mt-3 leading-relaxed text-muted text-pretty">
                   {ALL_SKILLS.length} technologies across {skills.length}{" "}
-                  categories. Filter by category and hover any chip to see how I
+                  categories. Filter by category, then hover or tap a chip to see how I
                   use it.
                 </p>
               </motion.div>

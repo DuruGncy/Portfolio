@@ -25,6 +25,18 @@ export interface Profile {
   email: string;
   phone: string;
   quickFacts: string[];
+  /** The single portrait shown in the Who I Am section. */
+  portrait: {
+    src: string;
+    alt: string;
+    caption: string;
+    /** CSS object-position for the crop, e.g. "60% 62%". */
+    position?: string;
+    /** Extra zoom around `position` for a tighter crop (1 = none). */
+    zoom?: number;
+  };
+  /** Label/value rows for the Who I Am spec sheet. */
+  aboutFacts: { label: string; value: string }[];
 }
 
 export interface TimelineEntry {
@@ -38,16 +50,11 @@ export interface TimelineEntry {
   /** Journey marker — where on the Izmir→Europe arc this sits. */
   place: "izmir" | "europe";
   milestone?: boolean;
-  /** Optional real photo (e.g. "/duru_erasmus.png" in /public). When set, it
-   *  replaces the generated gradient + icon emblem in the timeline card. */
+  /** Optional real photo (e.g. "/duru_erasmus.png" in /public). Entries
+   *  without one get a typographic plate (year + city) instead. */
   image?: string;
-  /** CSS aspect-ratio for that photo's frame. Defaults to the timeline's
-   *  landscape "16 / 10"; override for portrait shots that a landscape crop
-   *  would decapitate. */
-  imageAspect?: string;
-  /** "cover" (default) crops to fill the frame; "contain" shows the whole
-   *  photo and fills the leftover with a blurred copy of itself. */
-  imageFit?: "cover" | "contain";
+  /** CSS object-position for the photo's crop inside the 4:5 frame. */
+  imagePosition?: string;
 }
 
 export interface ArchitectureNode {
@@ -58,7 +65,7 @@ export interface ArchitectureNode {
 export interface EngineeringPillar {
   title: string;
   detail: string;
-  icon: "scriptable" | "pool" | "procedural" | "ai";
+  icon: "scriptable" | "pool" | "procedural" | "ai" | "navmesh" | "compare";
 }
 
 export interface Project {
@@ -73,8 +80,8 @@ export interface Project {
   pillars?: EngineeringPillar[];
   details: string[];
   focus: string[];
-  accent: "teal" | "violet";
-  kind: "cloud" | "game";
+  accent: "signal" | "aegean";
+  kind: "cloud" | "game" | "ai";
   /** Case-study content. */
   problem: string;
   implementation: string[];

@@ -47,6 +47,7 @@ DESIGN.md
 PRODUCT.md
 design.js
 .impeccable
+design-audit
 
 # impeccable live-mode session state (config.json is committed)
 .impeccable/live/sessions/
