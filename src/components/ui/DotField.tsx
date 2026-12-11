@@ -15,7 +15,7 @@ import { clsx } from "@/lib/clsx";
  * Adaptations, all deliberate:
  *
  *  - **theme-aware colours.** The dot gradient and cursor bloom default to this
- *    site's aurora palette (teal → violet) and re-resolve when the theme flips;
+ *    site's palette (signal blue → ice white) and re-resolve when the theme flips;
  *    the `gradient*` / `glowColor` props still override per instance.
  *  - **reduced motion + touch render a static field.** No frame loop, no
  *    listeners, no bloom — just the grid, painted once. Neither case has an
@@ -61,19 +61,19 @@ interface Dot {
 }
 
 /**
- * Aurora-matched palettes. Dark leans on the neon tokens; light uses the
- * deepened accents, at a touch more alpha since small dots wash out on white.
+ * Signal-matched palettes (sRGB copies of --signal / --fg, since the SVG
+ * stops take literal colours). Light uses the deepened electric blue and navy ink.
  */
 const PALETTE = {
   dark: {
-    from: "rgba(45, 212, 191, 0.34)", // --teal
-    to: "rgba(167, 139, 250, 0.26)", // --violet
-    glow: "rgba(34, 211, 238, 0.09)", // --cyan bloom
+    from: "rgba(150, 168, 250, 0.3)", // --signal (periwinkle)
+    to: "rgba(236, 243, 248, 0.16)", // --fg (ice white)
+    glow: "rgba(143, 217, 251, 0.07)", // --sky bloom
   },
   light: {
-    from: "rgba(15, 118, 110, 0.34)",
-    to: "rgba(124, 58, 237, 0.26)",
-    glow: "rgba(14, 116, 144, 0.08)",
+    from: "rgba(65, 67, 232, 0.3)", // --signal
+    to: "rgba(21, 26, 41, 0.16)", // --fg (navy ink)
+    glow: "rgba(65, 67, 232, 0.07)",
   },
 } as const;
 

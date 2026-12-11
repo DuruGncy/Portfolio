@@ -34,7 +34,7 @@ export default function NotFound() {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="font-mono text-xs uppercase tracking-[0.3em] text-accent"
       >
-        Error 404 — route not found
+        Error 404
       </motion.p>
 
       {/* The cat is decorative; the message below carries the meaning. It ships
@@ -46,11 +46,11 @@ export default function NotFound() {
         transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
         className="relative mt-8 w-full max-w-[26rem]"
       >
-        {/* Aurora bloom so the illustration's pale backdrop reads as a lit
-            spotlight rather than a sticker pasted onto the deep-space page. */}
+        {/* Faint signal bloom so the illustration's pale backdrop reads as a
+            lit spotlight rather than a sticker pasted onto the page. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 scale-110 rounded-full [background-image:var(--aurora)] opacity-25 blur-3xl"
+          className="pointer-events-none absolute inset-0 -z-10 scale-110 rounded-full bg-signal opacity-10 blur-3xl"
         />
         <div className="aspect-[950/847] w-full">
           <TiltedCard
@@ -64,7 +64,7 @@ export default function NotFound() {
             showTooltip={false}
           >
             <Image
-              src="/pink-cat.svg"
+              src="/blue-cat.svg"
               alt=""
               aria-hidden
               width={950}
@@ -82,7 +82,7 @@ export default function NotFound() {
         transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
         className="mt-10 font-display text-5xl font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl"
       >
-        This page went <span className="aurora-text">off-route</span>.
+        This page doesn&apos;t exist.
       </motion.h1>
 
       <motion.p
@@ -91,8 +91,8 @@ export default function NotFound() {
         transition={{ duration: 0.6, delay: 0.22 }}
         className="mx-auto mt-5 max-w-md text-pretty text-muted"
       >
-        Nothing is deployed at this path — and the cat isn&apos;t saying what
-        happened to it. Everything worth seeing lives back on the main page.
+        There&apos;s nothing at this address, and the cat isn&apos;t saying
+        where it went. Everything is on the main page.
       </motion.p>
 
       <motion.div
@@ -103,7 +103,7 @@ export default function NotFound() {
       >
         <Link
           href="/"
-          className="group inline-flex items-center gap-2.5 rounded-full aurora-border px-7 py-3.5 font-medium text-fg transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
+          className="group inline-flex items-center gap-2.5 rounded-full signal-border px-7 py-3.5 font-medium text-fg transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
         >
           <Home className="h-5 w-5" />
           Back to home

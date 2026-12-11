@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FileCode2, Recycle, Grid3x3, Brain } from "lucide-react";
+import { FileCode2, Recycle, Grid3x3, Brain, Route, GitCompareArrows } from "lucide-react";
 import type { EngineeringPillar } from "@/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { clsx } from "@/lib/clsx";
@@ -11,6 +11,8 @@ const ICONS: Record<EngineeringPillar["icon"], React.ComponentType<{ className?:
   pool: Recycle,
   procedural: Grid3x3,
   ai: Brain,
+  navmesh: Route,
+  compare: GitCompareArrows,
 };
 
 export function Pillars({
@@ -32,9 +34,9 @@ export function Pillars({
             whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: i * 0.06 }}
-            className="group rounded-xl border border-violet/25 bg-surface p-4 transition-colors hover:border-violet/50"
+            className="group rounded-xl border border-aegean/25 bg-surface p-4 transition-colors hover:border-aegean/50"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet/10 text-violet">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aegean/10 text-aegean">
               <Icon className="h-[18px] w-[18px]" />
             </span>
             <p className="mt-3 font-display text-sm font-semibold text-fg">

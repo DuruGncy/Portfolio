@@ -65,10 +65,9 @@ export function ProgressRail() {
   });
   const fill = reduced ? scrollYProgress : smoothed;
 
-  // Reveal by clipping rather than `scaleY`: the aurora is a gradient, and a
-  // scaled element squashes it, so the fill's leading edge would sit on violet
-  // at every progress. Clipping keeps the ramp fixed to the rail, so the edge
-  // travels teal → cyan → violet as you move down the page.
+  // Reveal by clipping rather than `scaleY`: a scaled element squashes its
+  // rounded ends at every progress; clipping keeps the fill's shape fixed to
+  // the rail.
   const clip = useTransform(fill, (v) => `inset(0 0 ${(1 - v) * 100}% 0)`);
 
   return (
@@ -89,7 +88,7 @@ export function ProgressRail() {
           so the declaration is silently dropped and nothing paints. */}
       <motion.div
         style={{ clipPath: clip }}
-        className="h-full w-full rounded-full [background-image:var(--aurora)]"
+        className="h-full w-full rounded-full bg-signal"
       />
     </motion.div>
   );

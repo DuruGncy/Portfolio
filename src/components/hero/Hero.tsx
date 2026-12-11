@@ -3,15 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
-  animate,
   useMotionValue,
   useSpring,
   useTransform,
-  useMotionTemplate,
   useScroll,
   type Variants,
 } from "framer-motion";
-import { ArrowUpRight, Download, Send } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { profile } from "@/content/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useUIStore } from "@/store/ui-store";
@@ -237,22 +235,12 @@ export function Hero() {
   const contentLift = useTransform(scrollY, [exit, at(0.6)], [0, -70]);
   const termLift = useTransform(scrollY, [exit, at(0.6)], [0, -28]);
   const heroFade = useTransform(scrollY, [exit, at(0.55)], [1, 0]);
-  const cueOpacity = useTransform(scrollY, [exit, at(0.22)], [1, 0]);
-  const cueShift = useTransform(scrollY, [exit, at(0.22)], [0, 14]);
 
-  // Dot field: the hero's backdrop, and the last layer to leave. It holds
-  // near-full while the content is still readable, then keeps dissolving past
-  // the point the content has already gone (0.55 span) — so the handover to the
-  // next section reads as the texture thinning out rather than a panel ending.
-  // It lifts far less than the content (-24 vs. -70) and pushes in a hair, which
-  // puts it behind the foreground in depth instead of alongside it.
-  const dotsOpacity = useTransform(
-    scrollY,
-    [exit, at(0.3), at(0.72)],
-    [1, 0.82, 0],
-  );
-  const dotsLift = useTransform(scrollY, [exit, at(0.6)], [0, -24]);
-  const dotsScale = useTransform(scrollY, [exit, at(1)], [1, 1.05]);
+  // Dot field: the last layer to leave. It outlasts the content a little
+  // (0.7 vs. 0.55 span) and lifts far less (-20 vs. -70), so it reads as part
+  // of the backdrop the content floats over rather than another panel.
+  const dotsOpacity = useTransform(scrollY, [exit, at(0.3), at(0.7)], [1, 0.8, 0]);
+  const dotsLift = useTransform(scrollY, [exit, at(0.6)], [0, -20]);
 
   // Compose mouse depth + scroll lift into a single Y per column.
   const contentY = useTransform(
@@ -263,12 +251,6 @@ export function Hero() {
     [termMouseY, termLift],
     ([m, s]: number[]) => m + s,
   );
-
-  // --- name gradient tracks the cursor horizontally, with a slow idle shimmer ---
-  const namePos = useMotionValue(50);
-  const namePosS = useSpring(namePos, { stiffness: 120, damping: 20 });
-  const nameBg = useMotionTemplate`${namePosS}% 50%`;
-  const nameHovered = useRef(false);
 
   const onSectionMove = (e: React.MouseEvent<HTMLElement>) => {
     if (reduced) return;
@@ -281,23 +263,6 @@ export function Hero() {
     dx.set(0);
     dy.set(0);
   };
-  const onNameMove = (e: React.MouseEvent<HTMLHeadingElement>) => {
-    if (reduced) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    namePos.set(((e.clientX - r.left) / r.width) * 100);
-  };
-
-  // Idle shimmer: once settled, sweep the gradient across the letters every
-  // ~17s — but never while the cursor is actively steering it.
-  useEffect(() => {
-    if (!terminalLive || reduced) return;
-    const id = window.setInterval(() => {
-      if (nameHovered.current) return;
-      animate(namePos, [50, 14, 86, 50], { duration: 2.6, ease: "easeInOut" });
-    }, 17000);
-    return () => window.clearInterval(id);
-  }, [terminalLive, reduced, namePos]);
-
   // Only the pointer/scroll displacement lives here. `heroFade` deliberately
   // does *not*: bound to `style.opacity` on these columns it never rendered,
   // because they sit inside the entrance variant tree, whose animations own
@@ -316,40 +281,34 @@ export function Hero() {
       onMouseLeave={onSectionLeave}
       className="section-pad relative mx-auto flex min-h-[100svh] max-w-[120rem] items-center py-28 lg:py-24"
     >
-      {/* Dot field backdrop — three wrappers, one job each.
-          1. Breaks out of the section's `max-w-[120rem]` cap to span the full
-             viewport width (`inset-0` would stop at the centred column's edges,
-             leaving gutters on wide screens). Its own `-translate-x-1/2` is why
-             this layer stays static: Framer Motion writes `transform` inline on
-             the elements it drives, which would drop the class.
-          2. Scroll exit — opacity / parallax / scale.
-          3. Wake-up fade, plus the edge mask. Split from (2) for the reason
-             spelled out around `heroFade`: one element cannot both animate
-             `opacity` and honour a MotionValue bound to it. */}
+      {/* Dot field — the blueprint grid's finer subdivision. Spacing is 24px,
+          a fifth of the 120px grid cell, and the colour sits just above the
+          grid lines', so it reads as the same drawing at a closer zoom rather
+          than a second texture. A radial mask pools it behind the content and
+          lets it dissolve into the grid long before any edge.
+          Outer wrapper breaks out of the `max-w` cap (static, because its own
+          translate would be overwritten by Framer); the next owns the scroll
+          exit; the inner one the wake-up fade. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2"
       >
         <motion.div
-          style={
-            reduced
-              ? undefined
-              : { opacity: dotsOpacity, y: dotsLift, scale: dotsScale }
-          }
+          style={reduced ? undefined : { opacity: dotsOpacity, y: dotsLift }}
           className="h-full w-full"
         >
           <motion.div
             initial={reduced ? false : { opacity: 0 }}
             animate={reduced || booted ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 1.6, ease: EASE, delay: reduced ? 0 : 0.3 }}
+            transition={{ duration: 1.8, ease: EASE, delay: reduced ? 0 : 0.4 }}
             className="hero-dots h-full w-full"
           >
             <DotField
               dotRadius={2}
-              dotSpacing={20}
-              cursorRadius={420}
-              bulgeStrength={46}
-              glowRadius={260}
+              dotSpacing={22}
+              cursorRadius={340}
+              bulgeStrength={34}
+              glowRadius={220}
             />
           </motion.div>
         </motion.div>
@@ -373,32 +332,28 @@ export function Hero() {
             <motion.h1
               id="hero-title"
               variants={reduced ? undefined : titleReveal}
-              onMouseMove={onNameMove}
-              onMouseEnter={() => (nameHovered.current = true)}
-              onMouseLeave={() => (nameHovered.current = false)}
               className="font-display text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] tracking-tight text-balance 2xl:text-[clamp(6rem,6.25vw,8rem)]"
             >
-              <DynamicWeight text="Duru " />
-              <motion.span
-                className="name-gradient"
-                style={reduced ? undefined : { backgroundPosition: nameBg }}
-              >
-                <DynamicWeight text="Gencay" />
-              </motion.span>
+              <DynamicWeight
+                text="Duru Gencay"
+                from={420}
+                to={880}
+                width={[112, 92]}
+              />
             </motion.h1>
 
             {/* role — one quiet line, no decorative label */}
             <motion.p
               variants={reduced ? undefined : fadeUp(T.role, 12)}
-              className="mt-5 font-display text-xl font-medium text-muted sm:text-2xl 2xl:text-3xl"
+              className="mt-4 font-display text-xl font-normal text-muted sm:text-2xl 2xl:text-3xl"
             >
-              Software Engineer
+              {profile.title}
             </motion.p>
 
             {/* intro — kept to ~three airy lines */}
             <motion.p
               variants={reduced ? undefined : fadeUp(T.intro, 12)}
-              className="mt-7 max-w-xl text-base leading-[1.75] text-muted text-pretty sm:text-lg 2xl:max-w-[38rem]"
+              className="mt-6 max-w-xl text-base leading-[1.75] text-muted text-pretty sm:text-lg 2xl:max-w-[38rem]"
             >
               {profile.heroIntro}
             </motion.p>
@@ -412,9 +367,9 @@ export function Hero() {
                 <Magnetic>
                   <button
                     onClick={() => go("mission-archive")}
-                    className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-sm font-medium text-bg transition-transform duration-300 will-change-transform hover:-translate-y-0.5 active:scale-[0.97]"
+                    className="group inline-flex items-center gap-2 rounded-full bg-signal-fill px-5 py-3 text-sm font-semibold text-on-signal transition-transform duration-300 will-change-transform hover:-translate-y-0.5 active:scale-[0.97]"
                   >
-                    View Projects
+                    View projects
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </button>
                 </Magnetic>
@@ -424,50 +379,41 @@ export function Hero() {
                 variants={reduced ? undefined : ctaItem}
                 href="/Duru_Gencay_Resume.pdf"
                 download
-                className="group inline-flex items-center gap-2 rounded-full border border-border-subtle px-5 py-3 text-sm font-medium text-fg transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-2 active:scale-[0.97]"
+                className="group inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-2 px-5 py-3 text-sm font-medium text-fg transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:bg-surface-3 active:scale-[0.97]"
               >
-                <Download className="h-4 w-4 text-teal transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <Download className="h-4 w-4 text-signal transition-transform duration-300 group-hover:-translate-y-0.5" />
                 Resume
               </motion.a>
-
-              <motion.button
-                variants={reduced ? undefined : ctaItem}
-                onClick={() => go("contact")}
-                className="group inline-flex items-center gap-2 rounded-full border border-border-subtle px-5 py-3 text-sm font-medium text-fg transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-2 active:scale-[0.97]"
-              >
-                <Send className="h-4 w-4 text-violet transition-transform duration-300 group-hover:translate-x-0.5" />
-                Get in Touch
-              </motion.button>
             </motion.div>
 
-            {/* socials — four refined "reach me" buttons, revealed one by one */}
-            <motion.div
+            {/* socials — plain links, not a second row of pill buttons. Two
+                CTAs plus four pills read as a template; links read as a person. */}
+            <motion.ul
               variants={reduced ? undefined : socialGroup}
-              className="mt-10 flex flex-wrap items-center gap-2.5"
+              className="mt-8 flex flex-wrap items-center gap-x-6"
             >
               {profile.socials.map((s) => (
-                <motion.div
+                <motion.li
                   key={s.label}
                   variants={reduced ? undefined : socialItem}
                 >
-                  <Magnetic strength={0.25}>
-                    <a
-                      href={s.href}
-                      target={s.icon === "mail" ? undefined : "_blank"}
-                      rel="noopener noreferrer"
-                      aria-label={s.label}
-                      className="group inline-flex items-center gap-2 rounded-full border border-border-subtle glass px-4 py-2.5 text-sm font-medium text-muted transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 hover:border-teal/40 hover:text-fg active:scale-[0.97]"
-                    >
-                      <SocialIcon
-                        icon={s.icon}
-                        className="h-[17px] w-[17px] text-subtle transition-colors duration-300 group-hover:text-teal"
-                      />
+                  <a
+                    href={s.href}
+                    target={s.icon === "mail" ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted transition-colors duration-200 hover:text-fg"
+                  >
+                    <SocialIcon
+                      icon={s.icon}
+                      className="h-4 w-4 text-subtle transition-colors duration-200 group-hover:text-signal"
+                    />
+                    <span className="underline decoration-border-strong underline-offset-4 transition-colors duration-200 group-hover:decoration-signal">
                       {s.label}
-                    </a>
-                  </Magnetic>
-                </motion.div>
+                    </span>
+                  </a>
+                </motion.li>
               ))}
-            </motion.div>
+            </motion.ul>
           </motion.div>
 
           {/* RIGHT — terminal: narrower, taller, floated into its own space */}
@@ -478,35 +424,6 @@ export function Hero() {
             >
               <Terminal start={terminalLive} />
             </motion.div>
-          </motion.div>
-        </motion.div>
-      </motion.div>
-
-      <motion.div
-        aria-hidden
-        style={reduced ? undefined : { opacity: cueOpacity }}
-        className="pointer-events-none absolute inset-x-0 bottom-7 z-10 hidden flex-col items-center sm:flex"
-      >
-        <motion.div
-          initial={reduced ? false : { opacity: 0 }}
-          animate={
-            reduced ? { opacity: 1 } : booted ? { opacity: 1 } : { opacity: 0 }
-          }
-          transition={{
-            duration: 0.6,
-            ease: EASE,
-            delay: reduced ? 0 : T.settle,
-          }}
-          className="flex flex-col items-center gap-2"
-        >
-          <motion.div
-            style={reduced ? undefined : { y: cueShift }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-subtle">
-              Scroll
-            </span>
-            <span className="scroll-cue" />
           </motion.div>
         </motion.div>
       </motion.div>

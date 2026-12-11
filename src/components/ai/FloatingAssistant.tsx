@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronDown,
-  MessageSquareText,
   Mic,
   MicOff,
   Sparkles,
@@ -17,14 +16,15 @@ import { useSmoothScroll } from "@/components/smooth-scroll";
 import { useUIStore } from "@/store/ui-store";
 import { NAV_SCROLL_OFFSET } from "@/lib/sections";
 import { clsx } from "@/lib/clsx";
-import { phaseHint, phaseLabel, useAssistant } from "./ElevenLabsConversation";
+import { phaseHint, useAssistant } from "./ElevenLabsConversation";
 import {
   AssistantOrb,
   Composer,
   LevelMeter,
   MicrophonePicker,
   ModeToggle,
-  StatusLamps,
+  StatusChip,
+  SuggestedPrompts,
   Transcript,
 } from "./AssistantVisuals";
 
@@ -156,25 +156,34 @@ export function FloatingAssistant() {
                 />
 
                 {/* header */}
-                <div className="relative flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-display text-sm font-semibold tracking-tight">
-                      Duru&apos;s AI assistant
-                    </p>
-                    <p
-                      aria-live="polite"
-                      className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.22em] text-subtle"
-                    >
-                      {phaseLabel(phase, mode)}
-                    </p>
+                <div className="relative flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <AssistantOrb size={28} />
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-semibold leading-tight tracking-tight">
+                        Duru&apos;s agent
+                      </p>
+                      <StatusChip className="mt-1" />
+                    </div>
                   </div>
-                  <button
-                    onClick={closeAssistant}
-                    aria-label="Minimize the assistant"
-                    className="-m-1 rounded-full p-1.5 text-subtle transition-colors hover:text-fg"
-                  >
-                    <ChevronDown className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    {active && !isVoice && (
+                      <button
+                        onClick={stop}
+                        className="inline-flex items-center gap-1 rounded-full border border-border-subtle px-2.5 py-1 text-[11px] font-medium text-muted transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:text-fg active:scale-[0.97]"
+                      >
+                        <Square className="h-2.5 w-2.5 fill-current" />
+                        End
+                      </button>
+                    )}
+                    <button
+                      onClick={closeAssistant}
+                      aria-label="Minimize the assistant"
+                      className="grid h-9 w-9 place-items-center rounded-full text-subtle transition-colors hover:bg-surface-2 hover:text-fg"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* voice or text */}
@@ -207,8 +216,15 @@ export function FloatingAssistant() {
                       className="relative mt-4"
                     >
                       <Transcript
-                        className="h-56 rounded-xl border border-border-subtle bg-bg-2/40 p-3"
-                        emptyHint="Type a question to get started."
+                        className="h-64"
+                        emptyState={
+                          <div className="m-auto flex flex-col items-center text-center">
+                            <p className="font-display text-base font-semibold tracking-tight text-balance">
+                              Ask what you&apos;d ask in a first call.
+                            </p>
+                            <SuggestedPrompts compact className="mt-4" />
+                          </div>
+                        }
                       />
                       <Composer className="mt-3" />
                     </motion.div>
@@ -217,21 +233,21 @@ export function FloatingAssistant() {
 
                 {/* The compact widget has no room for a banner, so the hint
                     line doubles as the error surface. */}
-                <p
-                  className={clsx(
-                    "relative mt-3 min-h-8 px-2 text-center text-xs leading-relaxed text-pretty",
-                    error ? "text-[#f87171]" : "text-muted"
-                  )}
-                >
-                  {error ?? phaseHint(phase, isMuted, mode)}
-                </p>
+                {(error || isVoice) && (
+                  <p
+                    role={error ? "alert" : undefined}
+                    className={clsx(
+                      "relative mt-3 min-h-8 px-2 text-center text-xs leading-relaxed text-pretty",
+                      error ? "text-danger" : "text-muted"
+                    )}
+                  >
+                    {error ?? phaseHint(phase, isMuted, mode)}
+                  </p>
+                )}
 
-                <div className="relative mt-2 border-t border-border-subtle pt-4">
-                  <StatusLamps className="justify-center gap-x-3" />
-                </div>
-
-                {/* controls */}
-                <div className="relative mt-4 flex items-center gap-2">
+                {/* controls — text mode starts from the composer instead */}
+                {isVoice && (
+                <div className="relative mt-3 flex items-center gap-2">
                   <button
                     onClick={active ? stop : start}
                     disabled={connecting}
@@ -239,7 +255,7 @@ export function FloatingAssistant() {
                       "inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-[transform,opacity,background-color] duration-300 hover:-translate-y-0.5 active:scale-[0.97] disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0",
                       active
                         ? "border border-border-strong bg-surface-2 text-fg"
-                        : "bg-fg text-bg"
+                        : "bg-signal-fill font-semibold text-on-signal"
                     )}
                   >
                     {active ? (
@@ -249,16 +265,8 @@ export function FloatingAssistant() {
                       </>
                     ) : (
                       <>
-                        {isVoice ? (
-                          <Mic className="h-4 w-4" />
-                        ) : (
-                          <MessageSquareText className="h-4 w-4" />
-                        )}
-                        {connecting
-                          ? "Connecting…"
-                          : isVoice
-                            ? "Talk to me"
-                            : "Start chat"}
+                        <Mic className="h-4 w-4" />
+                        {connecting ? "Connecting…" : "Talk to me"}
                       </>
                     )}
                   </button>
@@ -271,13 +279,14 @@ export function FloatingAssistant() {
                       className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border-subtle text-muted transition-[transform,border-color,color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:text-fg active:scale-95"
                     >
                       {isMuted ? (
-                        <MicOff className="h-4 w-4 text-violet" />
+                        <MicOff className="h-4 w-4 text-aegean" />
                       ) : (
-                        <Mic className="h-4 w-4 text-teal" />
+                        <Mic className="h-4 w-4 text-signal" />
                       )}
                     </button>
                   )}
                 </div>
+                )}
 
                 {/* footer — a way back to the full console, and a way out */}
                 <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-border-subtle pt-3">
@@ -322,16 +331,16 @@ export function FloatingAssistant() {
                 !open && !active && !reduced && "ai-pulse"
               )}
             >
-              {/* aurora rim + glass fill */}
+              {/* signal rim + solid fill */}
               <span
                 aria-hidden
-                className="absolute inset-0 rounded-full aurora-border shadow-[0_18px_40px_-18px_rgba(34,211,238,0.7)]"
+                className="absolute inset-0 rounded-full signal-border shadow-[0_18px_40px_-18px_var(--shadow-color)]"
               />
               <span className="relative">
                 {open ? (
                   <ChevronDown className="h-5 w-5 text-fg" />
                 ) : (
-                  <Sparkles className="h-5 w-5 text-teal" />
+                  <Sparkles className="h-5 w-5 text-signal" />
                 )}
               </span>
 
@@ -341,14 +350,14 @@ export function FloatingAssistant() {
                   <span
                     className={clsx(
                       "absolute inline-flex h-full w-full rounded-full opacity-70",
-                      phase === "speaking" ? "bg-violet" : "bg-teal",
+                      phase === "speaking" ? "bg-aegean" : "bg-signal",
                       !reduced && "animate-ping"
                     )}
                   />
                   <span
                     className={clsx(
                       "relative inline-flex h-3 w-3 rounded-full border-2 border-bg",
-                      phase === "speaking" ? "bg-violet" : "bg-teal"
+                      phase === "speaking" ? "bg-aegean" : "bg-signal"
                     )}
                   />
                 </span>

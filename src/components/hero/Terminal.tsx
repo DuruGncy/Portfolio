@@ -8,8 +8,9 @@ import { timeline } from "@/content/timeline";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { clsx } from "@/lib/clsx";
 
-const WELCOME = "Welcome to Duru's portfolio.";
-const WELCOME_HINT = "Type 'help' to get started.";
+const WELCOME = "Same facts as the CV, quicker to search.";
+/** Suggested starting points, offered (never run) once the greeting lands. */
+const SUGGESTED = ["experience", "projects", "skills", "contact"] as const;
 
 interface OutputLine {
   id: number;
@@ -20,20 +21,21 @@ interface OutputLine {
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex flex-wrap gap-x-3">
-      <span className="w-28 shrink-0 text-violet">{k}</span>
+      <span className="w-28 shrink-0 text-aegean">{k}</span>
       <span className="text-fg/90">{v}</span>
     </div>
   );
 }
 function Head({ children }: { children: React.ReactNode }) {
-  return <p className="text-teal">{children}</p>;
+  return <p className="text-signal">{children}</p>;
 }
 
 // ---- command registry ----------------------------------------------------
 type CommandMap = Record<string, { desc: string; run: () => React.ReactNode }>;
 
 function buildCommands(): CommandMap {
-  const workIds = new Set(["ambassador", "internship"]);
+  const workIds = new Set(["internship"]);
+  const activityIds = new Set(["ambassador", "chess"]);
   const eduIds = new Set(["start-degree", "erasmus", "graduation"]);
 
   return {
@@ -43,7 +45,7 @@ function buildCommands(): CommandMap {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {COMMAND_ORDER.map((c, i) => (
             <span key={c} className="flex items-center gap-2">
-              <span className="text-cyan">{c}</span>
+              <span className="text-signal">{c}</span>
               {i < COMMAND_ORDER.length - 1 && (
                 <span aria-hidden className="text-subtle">
                   ·
@@ -62,7 +64,7 @@ function buildCommands(): CommandMap {
             {profile.name} · {profile.title}
           </Head>
           <p className="text-fg/90">{profile.heroIntro}</p>
-          <p className="text-muted">📍 {profile.location} → Europe</p>
+          <p className="text-muted">{profile.location} · open to relocation</p>
         </div>
       ),
     },
@@ -72,7 +74,7 @@ function buildCommands(): CommandMap {
         <div className="space-y-1.5">
           {skills.map((cat) => (
             <div key={cat.name} className="flex flex-wrap gap-x-3">
-              <span className="w-24 shrink-0 text-violet">{cat.name}</span>
+              <span className="w-24 shrink-0 text-aegean">{cat.name}</span>
               <span className="text-fg/90">{cat.skills.join(" · ")}</span>
             </div>
           ))}
@@ -89,7 +91,7 @@ function buildCommands(): CommandMap {
                 {p.name} <span className="text-muted">— {p.tagline}</span>
               </Head>
               <p className="text-fg/80">{p.description}</p>
-              <p className="text-cyan/80">{p.technologies.join(" · ")}</p>
+              <p className="text-aegean">{p.technologies.join(" · ")}</p>
             </div>
           ))}
         </div>
@@ -110,7 +112,7 @@ function buildCommands(): CommandMap {
                   {t.org} — {t.location}
                 </p>
                 {t.bullets && (
-                  <p className="text-cyan/80">{t.bullets.join(" · ")}</p>
+                  <p className="text-aegean">{t.bullets.join(" · ")}</p>
                 )}
               </div>
             ))}
@@ -132,6 +134,29 @@ function buildCommands(): CommandMap {
                   {t.org}
                   {t.location ? ` — ${t.location}` : ""}
                 </p>
+                {t.id === "graduation" && (
+                  <p className="text-fg/80">{t.description}</p>
+                )}
+                {t.bullets && (
+                  <p className="text-aegean">{t.bullets.join(" · ")}</p>
+                )}
+              </div>
+            ))}
+        </div>
+      ),
+    },
+    activities: {
+      desc: "clubs & volunteering",
+      run: () => (
+        <div className="space-y-2">
+          {timeline
+            .filter((t) => activityIds.has(t.id))
+            .map((t) => (
+              <div key={t.id}>
+                <Head>
+                  {t.role} <span className="text-muted">· {t.date}</span>
+                </Head>
+                <p className="text-fg/80">{t.description}</p>
               </div>
             ))}
         </div>
@@ -143,12 +168,12 @@ function buildCommands(): CommandMap {
         <div className="space-y-1">
           {profile.socials.map((s) => (
             <div key={s.label} className="flex gap-3">
-              <span className="w-20 shrink-0 text-violet">{s.label}</span>
+              <span className="w-20 shrink-0 text-aegean">{s.label}</span>
               <a
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-cyan underline-offset-2 hover:underline"
+                className="text-signal underline-offset-2 hover:underline"
               >
                 {s.handle}
               </a>
@@ -165,7 +190,7 @@ function buildCommands(): CommandMap {
           <a
             href="/Duru_Gencay_Resume.pdf"
             download
-            className="text-cyan underline-offset-2 hover:underline"
+            className="text-signal underline-offset-2 hover:underline"
           >
             ↳ Duru_Gencay_Resume.pdf
           </a>
@@ -207,6 +232,7 @@ const COMMAND_ORDER = [
   "projects",
   "experience",
   "education",
+  "activities",
   "socials",
   "resume",
   "contact",
@@ -273,8 +299,8 @@ export function Terminal({ start = true }: { start?: boolean }) {
       // Echo the prompt line.
       push(
         <div className="flex items-center gap-2">
-          <span className="text-teal">➜</span>
-          <span className="text-cyan">~</span>
+          <span className="text-signal">➜</span>
+          <span className="text-aegean">~</span>
           <span className="text-fg/90">{cmd}</span>
         </div>,
       );
@@ -291,7 +317,7 @@ export function Terminal({ start = true }: { start?: boolean }) {
         push(
           <p className="text-red-400/90">
             command not found: {cmd} — type{" "}
-            <span className="text-cyan">help</span>
+            <span className="text-signal">help</span>
           </p>,
         );
         return;
@@ -300,6 +326,15 @@ export function Terminal({ start = true }: { start?: boolean }) {
     },
     [push],
   );
+
+  // Clicking a suggestion runs it exactly as if typed: echoed, kept in
+  // history, input left focused for the next one.
+  const runSuggested = (cmd: string) => {
+    setHistory((h) => [...h, cmd]);
+    setHistIdx(null);
+    runCommand(cmd);
+    inputRef.current?.focus();
+  };
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
@@ -351,7 +386,7 @@ export function Terminal({ start = true }: { start?: boolean }) {
   const promptCursor = useMemo(
     () => (
       <span
-        className="ml-0.5 inline-block h-4 w-[8px] translate-y-0.5 bg-teal"
+        className="ml-0.5 inline-block h-4 w-[8px] translate-y-0.5 bg-signal"
         style={{
           animation: reduced
             ? undefined
@@ -371,7 +406,7 @@ export function Terminal({ start = true }: { start?: boolean }) {
       className={clsx(
         "overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-500",
         awake
-          ? "border-border-strong shadow-[0_0_0_1px_rgba(45,212,191,0.15),0_30px_80px_-45px_rgba(0,0,0,0.9)]"
+          ? "border-border-strong shadow-[0_0_0_1px_color-mix(in_oklch,var(--signal)_18%,transparent),0_30px_80px_-45px_var(--shadow-color)]"
           : "border-border-subtle shadow-[0_20px_60px_-50px_rgba(0,0,0,0.8)]",
       )}
     >
@@ -382,22 +417,17 @@ export function Terminal({ start = true }: { start?: boolean }) {
           awake ? "opacity-100" : "opacity-70",
         )}
       >
-        <div className="flex items-center gap-2" aria-hidden>
-          <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-          <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-          <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-        </div>
-        <p className="flex-1 text-center font-mono text-xs text-muted">
-          duru@portfolio · zsh
-        </p>
-        <div className="w-[52px]" aria-hidden />
+        {/* No fake traffic-light dots: this isn't a macOS window, it's a
+            shortcut to the CV. Say what it does instead. */}
+        <p className="flex-1 font-mono text-xs text-muted">~/duru</p>
+        <p className="font-mono text-xs text-subtle">the CV, as commands</p>
       </div>
 
       {/* Body */}
       <div
         ref={scrollRef}
         className={clsx(
-          "h-[420px] overflow-y-auto p-5 font-mono text-[13px] leading-relaxed transition-opacity duration-500 sm:h-[470px] lg:p-6 lg:[@media(min-height:900px)]:h-[500px]",
+          "h-[420px] overflow-y-auto p-5 font-mono text-sm leading-relaxed transition-opacity duration-500 sm:h-[470px] lg:p-6 lg:[@media(min-height:900px)]:h-[500px]",
           awake ? "opacity-100" : "opacity-80",
         )}
         role="log"
@@ -408,7 +438,28 @@ export function Terminal({ start = true }: { start?: boolean }) {
           {shownWelcome}
           {!booted && start && promptCursor}
         </p>
-        {booted && <p className="mt-0.5 text-subtle">{WELCOME_HINT}</p>}
+        {booted && (
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-subtle">
+            <span>Try</span>
+            {SUGGESTED.map((c, i) => (
+              <span key={c} className="flex items-center">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    runSuggested(c);
+                  }}
+                  className="rounded-sm text-signal underline decoration-signal/30 underline-offset-4 transition-colors duration-200 hover:decoration-signal focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                >
+                  {c}
+                </button>
+                {i < SUGGESTED.length - 2 && <span>,</span>}
+                {i === SUGGESTED.length - 2 && <span className="ml-1.5">or</span>}
+              </span>
+            ))}
+            <span>— or type <span className="text-muted">help</span>.</span>
+          </p>
+        )}
 
         {/* Output history */}
         <div className="mt-2 space-y-2">
@@ -420,8 +471,8 @@ export function Terminal({ start = true }: { start?: boolean }) {
         {/* Live input */}
         {booted && (
           <div className="mt-2 flex items-center gap-2">
-            <span className="text-teal">➜</span>
-            <span className="text-cyan">~</span>
+            <span className="text-signal">➜</span>
+            <span className="text-aegean">~</span>
             <span className="relative flex flex-1 items-center">
               <input
                 ref={inputRef}
@@ -435,7 +486,7 @@ export function Terminal({ start = true }: { start?: boolean }) {
                 autoCapitalize="off"
                 aria-label="Terminal command input"
                 className="w-full bg-transparent text-fg outline-none"
-                style={{ caretColor: "var(--teal)" }}
+                style={{ caretColor: "var(--signal)" }}
               />
               {/* Idle cursor. Without it the prompt sits there inert once the
                   welcome has typed out, and nothing says the terminal takes

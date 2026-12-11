@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Inter, JetBrains_Mono } from "next/font/google";
+import { Mona_Sans, Atkinson_Hyperlegible_Next, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SmoothScrollProvider } from "@/components/smooth-scroll";
@@ -12,23 +12,26 @@ import { ProgressRail } from "@/components/ui/ProgressRail";
 import { siteMetadata, personJsonLd } from "@/lib/seo";
 
 // Self-hosted via next/font → no external requests, no layout shift.
-// Loaded as a variable font (no `weight` array) so the full 100–800 wght axis
-// is available — the hero name morphs weight per-letter on hover.
-const display = Sora({
+// Mona Sans is loaded as a variable font with its width axis too, so the hero
+// name can morph weight *and* width per letter (see DynamicWeight).
+const display = Mona_Sans({
   variable: "--font-display",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const sans = Inter({
+// Atkinson Hyperlegible Next: drawn for legibility (distinct I/l/1, open
+// counters) — kind to recruiters reading in a second language.
+const sans = Atkinson_Hyperlegible_Next({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = IBM_Plex_Mono({
   variable: "--font-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500"],
   display: "swap",
 });

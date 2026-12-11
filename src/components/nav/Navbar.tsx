@@ -88,6 +88,17 @@ export function Navbar() {
           scrolled ? "py-2.5" : "py-4"
         )}
       >
+        {/* Below lg there is no floating link pill, so once scrolled the
+            brand and the icon buttons would sit bare over page text. A
+            frosted bar (mostly opaque void, hairline under it) keeps them
+            legible. Desktop keeps the floating pill instead. */}
+        <span
+          aria-hidden
+          className={clsx(
+            "pointer-events-none absolute inset-0 -z-10 border-b border-border-subtle bg-[color-mix(in_oklab,var(--bg)_80%,transparent)] backdrop-blur-xl transition-opacity duration-300 lg:hidden",
+            scrolled ? "opacity-100" : "opacity-0"
+          )}
+        />
         <nav
           aria-label="Primary"
           className="section-pad mx-auto flex max-w-[120rem] items-center justify-between"
@@ -132,7 +143,7 @@ export function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="nav-indicator"
-                      className="absolute inset-0 -z-10 rounded-full bg-surface-2 shadow-[0_0_20px_-6px_rgba(34,211,238,0.6)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-surface-2 shadow-[inset_0_0_0_1px_var(--border-strong)]"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -140,7 +151,7 @@ export function Navbar() {
                   <span className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-surface-2/0 transition-colors duration-300 group-hover:bg-surface-2/60" />
                   <span className="relative">
                     {l.label}
-                    <span className="absolute -bottom-0.5 left-1/2 h-px w-4/5 -translate-x-1/2 scale-x-0 [background-image:var(--aurora)] transition-transform duration-300 group-hover:scale-x-100" />
+                    <span className="absolute -bottom-0.5 left-1/2 h-px w-4/5 -translate-x-1/2 scale-x-0 bg-signal transition-transform duration-300 group-hover:scale-x-100" />
                   </span>
                 </a>
               );

@@ -19,7 +19,7 @@ export const books: Book[] = [
     c0: "#1F2A4D",
     accent: "#E9C46A",
     thoughts:
-      "A physicist is kidnapped by another version of himself — and I couldn't put it down. It made me obsess over the roads not taken, the branching decisions, the parallel lives. Peak 'what if' science fiction, and a reminder that every choice quietly forks reality.",
+      "A physicist is kidnapped by another version of himself, and I couldn't put it down. For weeks afterwards I kept thinking about the choices I didn't make and where they might have led.",
   },
   {
     id: 2,
@@ -35,7 +35,7 @@ export const books: Book[] = [
     c0: "#C8792F",
     accent: "#FDF3E3",
     thoughts:
-      "The book that finds you at the right moment. Its idea of a Personal Legend — that the universe conspires to help you chase what you're meant to do — is exactly the mindset I packed when I set out from Izmir toward Europe.",
+      "I read it at the right moment. The idea of following your Personal Legend stuck with me, and it's how I felt about leaving Izmir for a semester in Europe.",
   },
   {
     id: 3,
@@ -51,7 +51,7 @@ export const books: Book[] = [
     c0: "#7D5178",
     accent: "#F0DDEC",
     thoughts:
-      "A goddess exiled to an island slowly builds a life on her own terms. I loved watching someone turn isolation into mastery. Miller's language is gorgeous, and Circe's quiet defiance stayed with me long after the last page.",
+      "A goddess is exiled to an island and slowly builds a life on her own terms. I loved watching her get good at something because she was alone. Miller writes beautifully, and Circe stayed with me after I finished.",
   },
   {
     id: 4,
@@ -67,7 +67,7 @@ export const books: Book[] = [
     c0: "#3A2E1C",
     accent: "#C9A66B",
     thoughts:
-      "The series that taught me systems thinking before I had a name for it: dozens of players, competing incentives, consequences rippling for chapters. Complex, ruthless, endlessly re-readable world-building.",
+      "Lots of characters who all want different things, and one decision can have consequences a hundred pages later. Looking back, it was my first lesson in how systems behave. I've re-read it more than once.",
   },
   {
     id: 5,
@@ -83,7 +83,7 @@ export const books: Book[] = [
     c0: "#B4652A",
     accent: "#FBE6C9",
     thoughts:
-      "Ecology, politics, religion and power fused into a single desert planet. As someone drawn to how large systems interact, Dune is the gold standard — every layer connects to another. 'Fear is the mind-killer' is still taped to my mental wall.",
+      "Ecology, politics, religion and power all on one desert planet, and every part affects the others. That's what I like about big systems. I still think of 'Fear is the mind-killer' when I'm nervous.",
   },
   {
     id: 6,
@@ -99,7 +99,7 @@ export const books: Book[] = [
     c0: "#355E5B",
     accent: "#E7D8B0",
     thoughts:
-      "A whole history of Western philosophy smuggled inside a mystery novel. It's the book that made me start asking why instead of just how — the same curiosity that still drives how I approach engineering.",
+      "A history of Western philosophy hidden inside a mystery novel. It got me asking why things work, not just how, and I still ask that about code.",
   },
   {
     id: 7,
@@ -115,7 +115,7 @@ export const books: Book[] = [
     c0: "#2C5F63",
     accent: "#EAD9B0",
     thoughts:
-      "Where do we come from, where are we going — asked through the lens of AI and science. A fast, fun thriller that also pokes at questions I think about a lot as I build software that grows a little more intelligent every year.",
+      "Where do we come from and where are we going, asked through AI and science. A fast, fun thriller, and it raises questions I think about now that so much software uses AI.",
   },
   {
     id: 8,
@@ -127,10 +127,10 @@ export const books: Book[] = [
     h: 258,
     coverW: 168,
     spine: "#8C8272",
-    spineText: "#2C2419",
+    spineText: "#1A140D",
     c0: "#C9BCA8",
     accent: "#6B5B44",
     thoughts:
-      "Bleak, sharp and weirdly funny — a woman decides to sleep through a year of her life. Completely different from my usual sci-fi, and that's exactly why I loved it: uncomfortable, honest, and impossible to look away from.",
+      "A woman decides to sleep through a whole year of her life. It's bleak and strangely funny, and nothing like the sci-fi I usually read. That's why I liked it.",
   },
 ];

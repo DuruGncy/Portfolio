@@ -85,6 +85,11 @@ export interface AssistantApi {
   error: string | null;
   /** The running transcript. Populated in both modes. */
   messages: ChatMessage[];
+  /**
+   * The visitor has the last word and a session is (or is about to be) open —
+   * the agent's answer is on its way. Drives the typing indicator.
+   */
+  awaitingReply: boolean;
   /** Whichever side currently holds the floor, 0–1. Read inside rAF loops. */
   getLevel: () => number;
   start: () => void;
@@ -395,6 +400,12 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     return open ? "connecting" : "idle";
   }, [error, requesting, snapshot.status, snapshot.isSpeaking, open]);
 
+  const awaitingReply =
+    (open || snapshot.status === "connected") &&
+    !error &&
+    messages.length > 0 &&
+    messages[messages.length - 1].role === "user";
+
   const value = useMemo<AssistantApi>(
     () => ({
       mode,
@@ -406,6 +417,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       isMuted: snapshot.isMuted,
       error,
       messages,
+      awaitingReply,
       voiceSupported,
       mic,
       getLevel,
@@ -426,6 +438,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       open,
       error,
       messages,
+      awaitingReply,
       voiceSupported,
       mic,
       getLevel,
@@ -493,6 +506,24 @@ export function phaseLabel(phase: AssistantPhase, mode: AssistantMode = "voice")
   }
 }
 
+/** The one-word status for the header chip — instrument register, so short. */
+export function phaseTag(phase: AssistantPhase, mode: AssistantMode = "voice"): string {
+  switch (phase) {
+    case "permission":
+      return "Mic access";
+    case "connecting":
+      return "Connecting";
+    case "listening":
+      return mode === "text" ? "Live" : "Listening";
+    case "speaking":
+      return mode === "text" ? "Replying" : "Speaking";
+    case "error":
+      return "Error";
+    default:
+      return "Standby";
+  }
+}
+
 /** One line of guidance under the status, so the state is never just a word. */
 export function phaseHint(
   phase: AssistantPhase,
@@ -506,7 +537,7 @@ export function phaseHint(
       return "Opening a secure channel…";
     case "listening":
       if (mode === "text") return "Type a question and hit send.";
-      return muted ? "Your mic is muted — unmute to reply." : "Go ahead — I'm listening.";
+      return muted ? "Your mic is muted. Unmute to reply." : "Go ahead, I'm listening.";
     case "speaking":
       return mode === "text"
         ? "Writing an answer…"
